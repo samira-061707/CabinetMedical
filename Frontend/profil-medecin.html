@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Profil — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .dash-sidebar { background: #0d1f35; }
+    .sidebar-logo .logo-icon { background: linear-gradient(135deg, #00c4b3, #0052d4); }
+    .nav-menu li.active a { background: rgba(0,196,179,0.15); color: #00c4b3; border-left: 3px solid #00c4b3; }
+    .profil-card { max-width: 600px; }
+    .profil-avatar {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #00c4b3, #0052d4);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 700; color: white;
+      margin: 0 auto 20px;
+    }
+  </style>
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-user-doctor"></i></div>
+      <div class="logo-text"><h2 class="brand">Cabinet Médical</h2><small>Espace médecin</small></div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-medecin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients-medecin.html"><i class="fa-solid fa-user-group"></i> Mes Patients</a></li>
+      <li><a href="rendezvous-medecin.html"><i class="fa-solid fa-calendar-check"></i> Mes Rendez-vous</a></li>
+      <li><a href="consultations-medecin.html"><i class="fa-solid fa-stethoscope"></i> Mes Consultations</a></li>
+      <li><a href="ordonnances-medecin.html"><i class="fa-solid fa-capsules"></i> Mes Ordonnances</a></li>
+      <li><a href="revenus-medecin.html"><i class="fa-solid fa-money-bill-wave"></i> Mes Revenus</a></li>
+      <li><a href="notifications-medecin.html"><i class="fa-solid fa-bell"></i> Notifications <span class="nav-badge" id="notif-count">0</span></a></li>
+      <li class="active"><a href="profil-medecin.html"><i class="fa-solid fa-user"></i> Mon Profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">DR</div>
+      <div class="user-details"><span id="display-name">Médecin</span><small>Médecin</small></div>
+      <button onclick="handleLogout()" class="logout-btn"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </nav>
+
+  <main class="dash-content">
+    <header class="content-header">
+      <div><h1>Mon Profil</h1><p class="header-sub">Gérer vos informations personnelles</p></div>
+    </header>
+
+    <div class="white-card profil-card">
+      <div style="text-align:center; padding:20px 0 10px">
+        <div class="profil-avatar" id="profil-avatar">DR</div>
+        <h2 id="profil-nom" style="font-size:20px; color:#1a2340">—</h2>
+        <p id="profil-specialite" style="color:#6b7c9a; font-size:14px">—</p>
+      </div>
+
+      <div style="border-top:1px solid #f0f4f8; padding-top:24px; margin-top:16px">
+        <div class="form-row">
+          <div class="form-col">
+            <label>Nom complet *</label>
+            <input type="text" id="p-nom" placeholder="Dr. Nom Prénom" onkeydown="inputNomOnly(event)">
+          </div>
+          <div class="form-col">
+            <label>Spécialité *</label>
+            <input type="text" id="p-specialite" placeholder="Ex: Cardiologue">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <label>Email</label>
+            <input type="email" id="p-email" placeholder="email@cabinet.com" disabled style="opacity:0.6">
+          </div>
+          <div class="form-col">
+            <label>Téléphone</label>
+            <input type="tel" id="p-telephone" placeholder="0600000000" onkeydown="inputTelOnly(event)" maxlength="10">
+          </div>
+        </div>
+        <small class="form-error" id="profil-error"></small>
+        <div style="margin-top:20px; display:flex; gap:10px">
+          <button class="btn-primary" onclick="saveProfil()">
+            <i class="fa-solid fa-check"></i> Enregistrer
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/main.js"></script>
+<script>
+  checkAccess('medecin');
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent = user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  async function loadProfil() {
+    try {
+      const res  = await fetch('/api/medecin/profil', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      document.getElementById('profil-nom').textContent        = data.nom || '—';
+      document.getElementById('profil-specialite').textContent = data.specialite || '—';
+      document.getElementById('profil-avatar').textContent     = data.nom ? data.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2) : 'DR';
+      document.getElementById('p-nom').value        = data.nom        || '';
+      document.getElementById('p-specialite').value = data.specialite || '';
+      document.getElementById('p-email').value      = data.email      || '';
+      document.getElementById('p-telephone').value  = data.telephone  || '';
+    } catch (e) { showToast('Erreur chargement profil.', 'error'); }
+  }
+
+  async function saveProfil() {
+    const nom        = document.getElementById('p-nom').value.trim();
+    const specialite = document.getElementById('p-specialite').value.trim();
+    const telephone  = document.getElementById('p-telephone').value.trim();
+
+    if (!validerNom(nom)) { document.getElementById('profil-error').textContent = 'Nom invalide.'; return; }
+    if (telephone && !validerTelephone(telephone)) { document.getElementById('profil-error').textContent = 'Téléphone doit contenir 10 chiffres.'; return; }
+
+    try {
+      const res = await fetch('/api/medecin/profil', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ nom, specialite, telephone })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('✓ Profil mis à jour !');
+        // mettre à jour localStorage
+        const u = JSON.parse(localStorage.getItem('user'));
+        u.nom = nom;
+        localStorage.setItem('user', JSON.stringify(u));
+        loadProfil();
+      } else { document.getElementById('profil-error').textContent = data.message; }
+    } catch (e) { document.getElementById('profil-error').textContent = 'Erreur serveur.'; }
+  }
+
+  loadProfil();
+</script>
+</body>
+</html>

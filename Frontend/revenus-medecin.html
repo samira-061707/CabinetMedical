@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Revenus — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+  <style>
+    .dash-sidebar { background: #0d1f35; }
+    .sidebar-logo .logo-icon { background: linear-gradient(135deg, #00c4b3, #0052d4); }
+    .nav-menu li.active a { background: rgba(0,196,179,0.15); color: #00c4b3; border-left: 3px solid #00c4b3; }
+    .chart-container { height: 300px; position: relative; }
+  </style>
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-user-doctor"></i></div>
+      <div class="logo-text"><h2 class="brand">Cabinet Médical</h2><small>Espace médecin</small></div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-medecin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients-medecin.html"><i class="fa-solid fa-user-group"></i> Mes Patients</a></li>
+      <li><a href="rendezvous-medecin.html"><i class="fa-solid fa-calendar-check"></i> Mes Rendez-vous</a></li>
+      <li><a href="consultations-medecin.html"><i class="fa-solid fa-stethoscope"></i> Mes Consultations</a></li>
+      <li><a href="ordonnances-medecin.html"><i class="fa-solid fa-capsules"></i> Mes Ordonnances</a></li>
+      <li class="active"><a href="revenus-medecin.html"><i class="fa-solid fa-money-bill-wave"></i> Mes Revenus</a></li>
+      <li><a href="notifications-medecin.html"><i class="fa-solid fa-bell"></i> Notifications <span class="nav-badge" id="notif-count">0</span></a></li>
+      <li><a href="profil-medecin.html"><i class="fa-solid fa-user"></i> Mon Profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">DR</div>
+      <div class="user-details"><span id="display-name">Médecin</span><small>Médecin</small></div>
+      <button onclick="handleLogout()" class="logout-btn"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </nav>
+
+  <main class="dash-content">
+    <header class="content-header">
+      <div><h1>Mes Revenus</h1><p class="header-sub">Analyse de vos revenus</p></div>
+      <select id="filter-annee" onchange="loadRevenus()" class="filter-select">
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+      </select>
+    </header>
+
+    <div class="fact-stats">
+      <div class="fact-card">
+        <div class="fact-icon blue"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+        <div class="fact-info"><h3 id="stat-total">0 DA</h3><p>Revenu total</p></div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon green"><i class="fa-solid fa-calendar-week"></i></div>
+        <div class="fact-info"><h3 id="stat-mois">0 DA</h3><p>Ce mois</p></div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon orange"><i class="fa-solid fa-stethoscope"></i></div>
+        <div class="fact-info"><h3 id="stat-nb">0</h3><p>Consultations</p></div>
+      </div>
+      <div class="fact-card">
+        <div class="fact-icon teal"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="fact-info"><h3 id="stat-moyenne">0 DA</h3><p>Moyenne/consultation</p></div>
+      </div>
+    </div>
+
+    <div class="white-card" style="margin-bottom:24px">
+      <div class="card-header">
+        <h2><i class="fa-solid fa-chart-bar"></i> Revenus par mois</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="chart-revenus"></canvas>
+      </div>
+    </div>
+
+    <div class="white-card">
+      <div class="card-header">
+        <h2><i class="fa-solid fa-calendar"></i> Détail par mois</h2>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Mois</th><th>Consultations</th><th>Revenus</th><th>Progression</th></tr>
+        </thead>
+        <tbody id="table-mois">
+          <tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-calendar"></i><p>Aucune donnée</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/main.js"></script>
+<script>
+  checkAccess('medecin');
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent = user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  const moisNoms = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  let barChart   = null;
+
+  async function loadRevenus() {
+    const annee = document.getElementById('filter-annee').value;
+    try {
+      const res  = await fetch(`/api/medecin/revenus?annee=${annee}`, { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      updateStats(data, annee);
+      renderChart(data);
+      renderTable(data);
+    } catch (e) { showToast('Erreur chargement revenus.', 'error'); }
+  }
+
+  function updateStats(data, annee) {
+    const total   = data.reduce((s,d) => s + parseFloat(d.total||0), 0);
+    const nb      = data.reduce((s,d) => s + parseInt(d.nb_consultations||0), 0);
+    const moisActuel = new Date().getMonth() + 1;
+    const moisData   = data.find(d => parseInt(d.mois) === moisActuel);
+    const moisTotal  = moisData ? parseFloat(moisData.total) : 0;
+    const moyenne    = nb > 0 ? (total/nb).toFixed(0) : 0;
+
+    document.getElementById('stat-total').textContent   = total.toFixed(0)   + ' DA';
+    document.getElementById('stat-mois').textContent    = moisTotal.toFixed(0) + ' DA';
+    document.getElementById('stat-nb').textContent      = nb;
+    document.getElementById('stat-moyenne').textContent = moyenne             + ' DA';
+  }
+
+  function renderChart(data) {
+    const revenus = Array(12).fill(0);
+    data.forEach(d => { revenus[parseInt(d.mois)-1] = parseFloat(d.total||0); });
+
+    if (barChart) barChart.destroy();
+    const ctx = document.getElementById('chart-revenus').getContext('2d');
+    barChart = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: moisNoms,
+        datasets: [{
+          label: 'Revenus (DA)',
+          data: revenus,
+          backgroundColor: revenus.map((_,i) => i === new Date().getMonth() ? '#00c4b3' : 'rgba(0,196,179,0.3)'),
+          borderColor: '#00c4b3',
+          borderRadius: 8,
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: ctx => ctx.parsed.y.toFixed(0) + ' DA' } }
+        },
+        scales: {
+          y: { beginAtZero: true, ticks: { callback: v => v + ' DA' }, grid: { color: 'rgba(0,0,0,0.05)' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-mois');
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-calendar"></i><p>Aucune donnée</p></div></td></tr>`;
+      return;
+    }
+    const maxRevenu = Math.max(...data.map(d => parseFloat(d.total||0)));
+    tbody.innerHTML = data.map(d => {
+      const pct = maxRevenu > 0 ? ((parseFloat(d.total)/maxRevenu)*100).toFixed(0) : 0;
+      return `
+        <tr>
+          <td><strong>${moisNoms[parseInt(d.mois)-1]}</strong></td>
+          <td><span class="badge badge-blue">${d.nb_consultations}</span></td>
+          <td><strong>${parseFloat(d.total).toFixed(0)} DA</strong></td>
+          <td>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:${pct}%;background:linear-gradient(90deg,#00c4b3,#0052d4)"></div>
+              <span>${pct}%</span>
+            </div>
+          </td>
+        </tr>`;
+    }).join('');
+  }
+
+  loadRevenus();
+</script>
+</body>
+</html>

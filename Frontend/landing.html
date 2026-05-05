@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medix Care — Gestion Médicale Moderne</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+
+    /* ═══════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue:       #2563eb;
+      --blue-dark:  #1d4ed8;
+      --blue-light: #eff6ff;
+      --teal:       #0891b2;
+      --green:      #059669;
+      --text:       #0f172a;
+      --text-muted: #64748b;
+      --border:     #e2e8f0;
+      --white:      #ffffff;
+      --bg:         #f8fafc;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       NAVBAR
+    ═══════════════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 6%;
+      background: transparent;
+      transition: all 0.3s;
+    }
+
+    #navbar.scrolled {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 20px rgba(0,0,0,0.08);
+      padding: 12px 6%;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    /* ─── LOGO IMAGE ─────────────────────
+       Remplacer src par votre logo
+       Chemin : images/logo.png
+    ──────────────────────────────────── */
+    .nav-logo-img {
+      width: 40px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .logo-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--white);
+      transition: color 0.3s;
+    }
+
+    #navbar.scrolled .logo-name { color: var(--text); }
+
+    .logo-name span { color: var(--blue); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.85);
+      transition: color 0.2s;
+    }
+
+    #navbar.scrolled .nav-links a { color: var(--text-muted); }
+
+    .nav-links a:hover,
+    .nav-links a.active { color: var(--blue); }
+
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-login {
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.9);
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      transition: all 0.2s;
+    }
+
+    #navbar.scrolled .btn-login {
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-login:hover { background: rgba(255,255,255,0.15); }
+
+    .btn-signup {
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--white);
+      background: var(--blue);
+      padding: 8px 20px;
+      border-radius: 50px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+    }
+
+    .btn-signup:hover {
+      background: var(--blue-dark);
+      transform: translateY(-1px);
+    }
+
+    /* ═══════════════════════════════════════
+       HERO
+    ═══════════════════════════════════════ */
+    #accueil {
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+
+      /* ─── IMAGE ARRIÈRE PLAN HERO ────────
+         Remplacer par votre image
+         Chemin : images/hero-bg.jpg
+         Ou image médicale Unsplash :
+         url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=1920&q=80')
+      ──────────────────────────────────── */
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0891b2 100%);
+      background-image: url('images/hero.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* overlay sombre */
+    #accueil::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        135deg,
+        rgba(15,23,42,0.85) 0%,
+        rgba(30,58,138,0.75) 50%,
+        rgba(8,145,178,0.65) 100%
+      );
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 120px 6% 80px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
+      color: rgba(255,255,255,0.9);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 6px 14px;
+      border-radius: 50px;
+      margin-bottom: 20px;
+    }
+
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .hero-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 4vw, 3.2rem);
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .hero-content h1 em {
+      font-style: italic;
+      color: #93c5fd;
+    }
+
+    .hero-content p {
+      font-size: 1rem;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.7;
+      margin-bottom: 32px;
+      max-width: 480px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 8px 24px rgba(37,99,235,0.4);
+      text-decoration: none;
+    }
+
+    .btn-hero-primary:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37,99,235,0.5);
+    }
+
+    .btn-hero-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1.5px solid rgba(255,255,255,0.4);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-hero-outline:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.7);
+    }
+
+    /* ─── HERO IMAGE SIDE ──────────────── */
+    .hero-image-side {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ─── PHOTO MÉDECIN HERO ─────────────
+       Remplacer src par votre photo
+       Chemin : images/medecin.jpg
+    ──────────────────────────────────── */
+    .hero-photo {
+      width: 100%;
+      max-width: 420px;
+      height: 480px;
+      object-fit: cover;
+      border-radius: 28px;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.3);
+    }
+
+    .hero-float-card,
+    .hero-float-card-2 {
+      position: absolute;
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+
+    .hero-float-card   { bottom: 30px; left: -20px; }
+    .hero-float-card-2 { top: 40px;    right: -20px; }
+
+    .exp-icon {
+      width: 40px; height: 40px;
+      background: var(--blue-light);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .exp-icon svg { width: 20px; height: 20px; stroke: var(--blue); }
+
+    .hcard-value { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .hcard-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* ─── HERO STATS ─────────────────────── */
+    .hero-stats {
+      display: flex;
+      gap: 28px;
+      margin-top: 40px;
+    }
+
+    .hstat {
+      text-align: center;
+      padding: 16px 20px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hstat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .hstat-lbl {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.65);
+      margin-top: 3px;
+    }
+
+    /* ═══════════════════════════════════════
+       SECTIONS COMMUNES
+    ═══════════════════════════════════════ */
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 6%;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: var(--blue-light);
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    /* ─── REVEAL ANIMATION ───────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ═══════════════════════════════════════
+       FONCTIONNALITÉS
+    ═══════════════════════════════════════ */
+    #fonctionnalites { background: var(--bg); }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .features-header .section-sub { margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+      border-color: transparent;
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 52px; height: 52px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .fi-blue   { background: rgba(37,99,235,0.1);  color: var(--blue); }
+    .fi-teal   { background: rgba(8,145,178,0.1);  color: var(--teal); }
+    .fi-green  { background: rgba(5,150,105,0.1);  color: var(--green); }
+    .fi-purple { background: rgba(124,58,237,0.1); color: #7c3aed; }
+    .fi-orange { background: rgba(234,88,12,0.1);  color: #ea580c; }
+    .fi-pink   { background: rgba(219,39,119,0.1); color: #db2777; }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════
+       3 ESPACES
+    ═══════════════════════════════════════ */
+    #espaces { background: var(--white); }
+
+    .espaces-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .espaces-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .espace-card {
+      border-radius: 24px;
+      padding: 36px 28px;
+      text-align: center;
+      transition: transform 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .espace-card:hover { transform: translateY(-6px); }
+
+    .espace-card.admin   { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+    .espace-card.medecin { background: linear-gradient(135deg, #065f46, #059669); }
+    .espace-card.patient { background: linear-gradient(135deg, #0c4a6e, #0891b2); }
+
+    .espace-icon {
+      width: 70px; height: 70px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      color: white;
+      margin: 0 auto 20px;
+    }
+
+    .espace-card h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 12px;
+    }
+
+    .espace-card p {
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.75);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .espace-features {
+      list-style: none;
+      text-align: left;
+    }
+
+    .espace-features li {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.85);
+      padding: 5px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .espace-features li::before {
+      content: '✓';
+      color: rgba(255,255,255,0.6);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       ÉQUIPE MÉDECINS
+    ═══════════════════════════════════════ */
+    #equipe { background: var(--bg); }
+
+    .equipe-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+
+    .equipe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .medecin-card {
+      background: var(--white);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+
+    .medecin-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+    }
+
+    /* ─── PHOTO MÉDECIN CARD ─────────────
+       Remplacer src par vos photos
+       Chemin : images/medecin-1.jpg
+                images/medecin-2.jpg
+                images/medecin-3.jpg
+    ──────────────────────────────────── */
+    .medecin-photo {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: top;
+    }
+
+    .medecin-info {
+      padding: 20px;
+    }
+
+    .medecin-info h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .medecin-specialite {
+      font-size: 0.82rem;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .medecin-info p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ═══════════════════════════════════════
+       À PROPOS
+    ═══════════════════════════════════════ */
+    #a-propos { background: var(--white); }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    /* ─── PHOTO À PROPOS ─────────────────
+       Remplacer src par votre photo
+       Chemin : images/about.jpg
+    ──────────────────────────────────── */
+    .about-img-wrap {
+      position: relative;
+    }
+
+    .about-main-img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      border-radius: 24px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.12);
+    }
+
+    .about-float {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      background: white;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .af-icon {
+      width: 44px; height: 44px;
+      background: var(--blue-light);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--blue); font-size: 18px;
+    }
+
+    .af-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .af-lbl { font-size: 0.75rem; color: var(--text-muted); }
+
+    .about-stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 28px 0;
+    }
+
+    .astat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .astat i { color: var(--blue); font-size: 14px; }
+
+    .btn-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+      text-decoration: none;
+    }
+
+    .btn-cta:hover {
+      background: var(--blue-dark);
+      transform: translateY(-2px);
+    }
+
+    /* ═══════════════════════════════════════
+       HORAIRES
+    ═══════════════════════════════════════ */
+    #horaires { background: var(--bg); }
+
+    .horaires-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 40px;
+    }
+
+    .hours-table {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .hours-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .hours-row:last-child { border-bottom: none; }
+    .hours-row:hover { background: var(--bg); }
+
+    .hours-day { font-size: 0.9rem; font-weight: 500; color: var(--text); }
+
+    .h-right { display: flex; align-items: center; gap: 10px; }
+
+    .hours-time { font-size: 0.85rem; color: var(--text-muted); }
+
+    .badge-open {
+      background: rgba(5,150,105,0.1);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .badge-close {
+      background: rgba(239,68,68,0.1);
+      color: #ef4444;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .map-wrap {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      height: 100%;
+      min-height: 350px;
+    }
+
+    .map-wrap iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 350px;
+      border: none;
+      display: block;
+    }
+
+    /* ═══════════════════════════════════════
+       CONTACT / RDV
+    ═══════════════════════════════════════ */
+    #contact { background: var(--white); }
+
+    .rdv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 60px;
+      align-items: start;
+    }
+
+    .contact-items { margin-top: 28px; display: flex; flex-direction: column; gap: 16px; }
+
+    .ci {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .ci-icon {
+      width: 44px; height: 44px;
+      background: var(--blue);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ci-icon svg { width: 18px; height: 18px; stroke: white; }
+
+    .ci-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 2px; }
+    .ci-val   { font-size: 0.9rem; font-weight: 600; color: var(--text); }
+
+    .rdv-form {
+      background: var(--bg);
+      border-radius: 24px;
+      padding: 32px;
+      border: 1px solid var(--border);
+    }
+
+    .rdv-form h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 24px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 90px; }
+
+    .btn-submit-form {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+      box-shadow: 0 6px 20px rgba(37,99,235,0.35);
+    }
+
+    .btn-submit-form:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(37,99,235,0.45);
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+    ═══════════════════════════════════════ */
+    footer {
+      background: #0f172a;
+      color: rgba(255,255,255,0.6);
+      text-align: center;
+      padding: 40px 6%;
+    }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: white;
+      margin-bottom: 16px;
+    }
+
+    .footer-brand span { color: var(--blue); }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: white; }
+
+    footer p { font-size: 0.82rem; }
+
+    /* ═══════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #1e293b;
+      color: white;
+      padding: 13px 24px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.25);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast svg { width: 16px; height: 16px; stroke: #34d399; }
+
+    /* ═══════════════════════════════════════
+       MODAL NON CONNECTÉ
+    ═══════════════════════════════════════ */
+    #modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    #modal-overlay.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-box {
+      background: white;
+      border-radius: 24px;
+      padding: 40px 36px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+      transform: scale(0.95);
+      transition: transform 0.25s;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.2);
+    }
+
+    #modal-overlay.show .modal-box { transform: scale(1); }
+
+    .modal-icon {
+      width: 64px; height: 64px;
+      background: var(--blue-light);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      color: var(--blue);
+    }
+
+    .modal-icon svg { width: 28px; height: 28px; stroke: var(--blue); }
+
+    .modal-box h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .modal-box p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .modal-btn-primary {
+      text-decoration: none;
+      background: var(--blue);
+      color: white;
+      padding: 11px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .modal-btn-primary:hover { background: var(--blue-dark); }
+
+    .modal-btn-outline {
+      text-decoration: none;
+      background: transparent;
+      color: var(--text);
+      padding: 11px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      transition: all 0.2s;
+    }
+
+    .modal-btn-outline:hover { background: var(--bg); }
+
+    .modal-close {
+      position: absolute;
+      top: 14px; right: 14px;
+      background: var(--bg);
+      border: none;
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--text); }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .equipe-grid   { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .hero-inner      { grid-template-columns: 1fr; text-align: center; }
+      .hero-image-side { display: none; }
+      .hero-cta        { justify-content: center; }
+      .hero-stats      { justify-content: center; }
+      .features-grid   { grid-template-columns: 1fr; }
+      .espaces-grid    { grid-template-columns: 1fr; }
+      .equipe-grid     { grid-template-columns: 1fr; }
+      .about-grid      { grid-template-columns: 1fr; }
+      .horaires-grid   { grid-template-columns: 1fr; }
+      .rdv-grid        { grid-template-columns: 1fr; }
+      .form-row        { grid-template-columns: 1fr; }
+      .nav-links       { display: none; }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══════════════════════════════════════════════ -->
+<nav id="navbar">
+  <div class="logo">
+    
+    <img src="images/Medix care_logo_v1.png" alt="Medix Care" class="nav-logo-img">
+    <span class="logo-name">Medix<span> Care</span></span>
+  </div>
+
+  <ul class="nav-links">
+    <li><a href="#accueil" class="active">Accueil</a></li>
+    <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+    <li><a href="#equipe">Équipe</a></li>
+    <li><a href="#horaires">Horaires</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">Se connecter</a>
+    <a href="login.html" class="btn-signup">S'inscrire</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ══════════════════════════════════════════════════ -->
+<section id="accueil">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        <span>Logiciel de gestion médicale — Béjaïa</span>
+      </div>
+      <h1>La solution <em>complète</em> pour votre cabinet médical</h1>
+      <p>Medix Care simplifie la gestion de votre cabinet : patients, rendez-vous, consultations, ordonnances et facturation — tout en un seul endroit.</p>
+      <div class="hero-cta">
+        <a href="login.html" class="btn-hero-primary">
+          <i class="fa-solid fa-user-plus"></i> Commencer gratuitement
+        </a>
+        <a href="#fonctionnalites" class="btn-hero-outline">
+          Découvrir →
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="hstat">
+          <div class="hstat-num">3</div>
+          <div class="hstat-lbl">Rôles utilisateurs</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">100%</div>
+          <div class="hstat-lbl">Sécurisé JWT</div>
+        </div>
+        <div class="hstat">
+          <div class="hstat-num">24/7</div>
+          <div class="hstat-lbl">Accès en ligne</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-image-side">
+      <!-- ─── PHOTO MÉDECIN HERO ───────────
+           Remplacer src par votre photo
+           Chemin : images/medecin.jpg
+           Ou : https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500&q=80
+      ──────────────────────────────────── -->
+      <img src="images/medecin.jpg"
+           onerror="this.src='https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=500&q=80'"
+           alt="Médecin Medix Care" class="hero-photo">
+
+      <div class="hero-float-card">
+        <div class="exp-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hcard-value">Données sécurisées</div>
+          <div class="hcard-label">Chiffrement JWT</div>
+        </div>
+      </div>
+
+      <div class="hero-float-card-2">
+        <div class="exp-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+        </div>
+        <div>
+          <div class="hcard-value">RDV en ligne</div>
+          <div class="hcard-label">Simple et rapide</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FONCTIONNALITÉS ═══════════════════════════════════════ -->
+<section id="fonctionnalites">
+  <div class="section-inner">
+    <div class="features-header reveal">
+      <div class="section-tag">Ce que nous offrons</div>
+      <h2 class="section-title">Fonctionnalités complètes</h2>
+      <p class="section-sub">Tout ce dont vous avez besoin pour gérer votre cabinet médical efficacement.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card reveal" style="transition-delay:.05s">
+        <div class="feature-icon fi-blue"><i class="fa-solid fa-calendar-check"></i></div>
+        <h3>Gestion des Rendez-vous</h3>
+        <p>Planifiez, confirmez et gérez les rendez-vous en temps réel. Les patients peuvent prendre RDV en ligne 24h/24.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:.10s">
+        <div class="feature-icon fi-teal"><i class="fa-solid fa-user-group"></i></div>
+        <h3>Dossiers Patients</h3>
+        <p>Accédez à l'historique complet de chaque patient : consultations, ordonnances, antécédents médicaux.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:.15s">
+        <div class="feature-icon fi-green"><i class="fa-solid fa-stethoscope"></i></div>
+        <h3>Consultations Médicales</h3>
+        <p>Enregistrez les symptômes, diagnostics et traitements pour chaque consultation en toute confidentialité.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:.20s">
+        <div class="feature-icon fi-purple"><i class="fa-solid fa-capsules"></i></div>
+        <h3>Ordonnances Digitales</h3>
+        <p>Créez et imprimez des ordonnances médicales professionnelles directement depuis l'application.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:.25s">
+        <div class="feature-icon fi-orange"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+        <h3>Facturation & Revenus</h3>
+        <p>Suivez vos revenus par mois, par médecin avec des graphiques clairs et des tableaux détaillés.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:.30s">
+        <div class="feature-icon fi-pink"><i class="fa-solid fa-bell"></i></div>
+        <h3>Notifications</h3>
+        <p>Alertes automatiques pour les confirmations et annulations de RDV. Restez informé en temps réel.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 3 ESPACES ═════════════════════════════════════════════ -->
+<section id="espaces">
+  <div class="section-inner">
+    <div class="espaces-header reveal">
+      <div class="section-tag">Trois rôles</div>
+      <h2 class="section-title">Un espace pour chaque utilisateur</h2>
+      <p class="section-sub" style="margin:0 auto">Chaque utilisateur accède à son propre espace personnalisé selon son rôle.</p>
+    </div>
+
+    <div class="espaces-grid">
+      <div class="espace-card admin reveal" style="transition-delay:.05s">
+        <div class="espace-icon"><i class="fa-solid fa-user-shield"></i></div>
+        <h3>Administrateur</h3>
+        <p>Gère l'ensemble du cabinet, les médecins, les patients et les statistiques globales.</p>
+        <ul class="espace-features">
+          <li>Gérer les médecins et patients</li>
+          <li>Prendre RDV pour les patients</li>
+          <li>Voir la facturation globale</li>
+          <li>Envoyer des notifications</li>
+          <li>Gérer les utilisateurs</li>
+        </ul>
+      </div>
+
+      <div class="espace-card medecin reveal" style="transition-delay:.10s">
+        <div class="espace-icon"><i class="fa-solid fa-user-doctor"></i></div>
+        <h3>Médecin</h3>
+        <p>Gère ses patients, consultations, ordonnances et suit ses revenus personnels.</p>
+        <ul class="espace-features">
+          <li>Voir ses RDV du jour</li>
+          <li>Créer des consultations</li>
+          <li>Rédiger des ordonnances</li>
+          <li>Imprimer les ordonnances</li>
+          <li>Suivre ses revenus</li>
+        </ul>
+      </div>
+
+      <div class="espace-card patient reveal" style="transition-delay:.15s">
+        <div class="espace-icon"><i class="fa-solid fa-user"></i></div>
+        <h3>Patient</h3>
+        <p>Prend ses rendez-vous en ligne et consulte son dossier médical personnel.</p>
+        <ul class="espace-features">
+          <li>Prendre un RDV en ligne</li>
+          <li>Voir son dossier médical</li>
+          <li>Consulter ses ordonnances</li>
+          <li>Voir ses factures</li>
+          <li>Recevoir des notifications</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ÉQUIPE MÉDECINS ═══════════════════════════════════════ -->
+<section id="equipe">
+  <div class="section-inner">
+    <div class="equipe-header reveal">
+      <div class="section-tag">Notre équipe</div>
+      <h2 class="section-title">Nos Médecins</h2>
+      <p class="section-sub" style="margin:0 auto">Une équipe de professionnels qualifiés à votre service.</p>
+    </div>
+
+    <div class="equipe-grid">
+
+      <!-- ─── MÉDECIN 1 ─────────────────────
+           Remplacer src par votre photo
+           Chemin : images/medecin-1.jpg
+           Ou : https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80
+      ──────────────────────────────────── -->
+      <div class="medecin-card reveal" style="transition-delay:.05s">
+        <img src="images/medecin-1.jpg"
+             onerror="this.src='https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80'"
+             alt="Dr. Médecin 1" class="medecin-photo">
+        <div class="medecin-info">
+          <h3>Dr. Prénom Nom</h3>
+          <div class="medecin-specialite">Médecin Généraliste</div>
+          <p>Médecin expérimenté avec plus de 10 ans de pratique, spécialisé dans le suivi des maladies chroniques.</p>
+        </div>
+      </div>
+
+      <!-- ─── MÉDECIN 2 ─────────────────────
+           Remplacer src par votre photo
+           Chemin : images/medecin-2.jpg
+           Ou : https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80
+      ──────────────────────────────────── -->
+      <div class="medecin-card reveal" style="transition-delay:.10s">
+        <img src="images/medecin-2.jpg"
+             onerror="this.src='https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80'"
+             alt="Dr. Médecin 2" class="medecin-photo">
+        <div class="medecin-info">
+          <h3>Dr. Prénom Nom</h3>
+          <div class="medecin-specialite">Cardiologue</div>
+          <p>Spécialiste en cardiologie, prise en charge des maladies cardiovasculaires et suivi des patients à risque.</p>
+        </div>
+      </div>
+
+      <!-- ─── MÉDECIN 3 ─────────────────────
+           Remplacer src par votre photo
+           Chemin : images/medecin-3.jpg
+           Ou : https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&q=80
+      ──────────────────────────────────── -->
+      <div class="medecin-card reveal" style="transition-delay:.15s">
+        <img src="images/medecin-3.jpg"
+             onerror="this.src='https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&q=80'"
+             alt="Dr. Médecin 3" class="medecin-photo">
+        <div class="medecin-info">
+          <h3>Dr. Prénom Nom</h3>
+          <div class="medecin-specialite">Pédiatre</div>
+          <p>Pédiatre dévoué, assure le suivi de la croissance et la santé des enfants de 0 à 16 ans.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ À PROPOS ═══════════════════════════════════════════════ -->
+<section id="a-propos">
+  <div class="section-inner">
+    <div class="about-grid">
+
+      <div class="about-img-wrap reveal">
+        <!-- ─── PHOTO À PROPOS ───────────────
+             Remplacer src par votre photo
+             Chemin : images/about.jpg
+             Ou : https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&q=80
+        ──────────────────────────────────── -->
+        <img src="images/about.jpg"
+             onerror="this.src='https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&q=80'"
+             alt="Cabinet Medix Care" class="about-main-img">
+        <div class="about-float">
+          <div class="af-icon"><i class="fa-solid fa-user-group"></i></div>
+          <div>
+            <div class="af-num">+100</div>
+            <div class="af-lbl">Patients enregistrés</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:.15s">
+        <div class="section-tag">Qui sommes-nous</div>
+        <h2 class="section-title">Un logiciel conçu pour les professionnels de santé</h2>
+        <p class="section-sub">Medix Care est une solution complète de gestion de cabinet médical. Développée pour simplifier le quotidien des médecins et améliorer l'expérience des patients.</p>
+
+        <div class="about-stat-row">
+          <div class="astat"><i class="fa-solid fa-check"></i> Interface intuitive</div>
+          <div class="astat"><i class="fa-solid fa-check"></i> Sécurité des données</div>
+          <div class="astat"><i class="fa-solid fa-check"></i> Accès multi-rôles</div>
+          <div class="astat"><i class="fa-solid fa-check"></i> Notifications temps réel</div>
+        </div>
+
+        <a href="login.html" class="btn-cta">
+          <i class="fa-solid fa-rocket"></i> Commencer maintenant
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HORAIRES ══════════════════════════════════════════════ -->
+<section id="horaires">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-tag">Planning</div>
+      <h2 class="section-title">Horaires d'ouverture</h2>
+      <p class="section-sub">Nous sommes disponibles du Samedi au Jeudi pour vous accueillir.</p>
+    </div>
+
+    <div class="horaires-grid">
+      <div class="hours-table reveal" style="transition-delay:.1s">
+        <div class="hours-row">
+          <span class="hours-day">Samedi</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Dimanche</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Lundi</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Mardi</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Mercredi</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Jeudi</span>
+          <div class="h-right"><span class="hours-time">08:00 — 17:00</span><span class="badge-open">Ouvert</span></div>
+        </div>
+        <div class="hours-row">
+          <span class="hours-day">Vendredi</span>
+          <div class="h-right"><span class="hours-time">Fermé</span><span class="badge-close">Fermé</span></div>
+        </div>
+      </div>
+
+      <div class="map-wrap reveal" style="transition-delay:.2s">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d50878!2d5.0837!3d36.7509!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12f2e7fd2d3b63f7%3A0x400d2b32f5e8a0!2zQsOpasOvYQ!5e0!3m2!1sfr!2sdz!4v1700000000"
+          allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          title="Localisation Medix Care">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CONTACT / RDV ═════════════════════════════════════════ -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="rdv-grid">
+
+      <div class="rdv-info reveal">
+        <div class="section-tag">Nous contacter</div>
+        <h2 class="section-title">Prendre un Rendez-vous</h2>
+        <p class="section-sub">Remplissez le formulaire ou connectez-vous pour prendre un RDV directement depuis votre espace.</p>
+        <div class="contact-items">
+          <div class="ci">
+            <div class="ci-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.65 3.37 2 2 0 0 1 3.62 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.74a16 16 0 0 0 6.35 6.35l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div><div class="ci-label">Téléphone</div><div class="ci-val">+213 (0) 34 12 34 56</div></div>
+          </div>
+          <div class="ci">
+            <div class="ci-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div><div class="ci-label">Email</div><div class="ci-val">contact@medixcare.dz</div></div>
+          </div>
+          <div class="ci">
+            <div class="ci-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div><div class="ci-label">Adresse</div><div class="ci-val">12 Rue des Oliviers, Béjaïa 06000</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rdv-form reveal" style="transition-delay:.15s">
+        <h3><i class="fa-solid fa-calendar-plus" style="color:var(--blue);margin-right:8px"></i>Formulaire de Rendez-vous</h3>
+        <form id="rdvForm" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Prénom</label>
+              <input type="text" id="prenom" placeholder="Votre prénom" required>
+            </div>
+            <div class="form-group">
+              <label>Nom</label>
+              <input type="text" id="nom" placeholder="Votre nom" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" id="tel" placeholder="+213 0XX XX XX XX" required>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="email" placeholder="votre@email.com">
+          </div>
+          <div class="form-group">
+            <label>Service souhaité</label>
+            <select id="service" required>
+              <option value="" disabled selected>Choisissez un service</option>
+              <option>Consultation Générale</option>
+              <option>Pédiatrie</option>
+              <option>Cardiologie</option>
+              <option>Analyses & Bilan</option>
+              <option>Médecine Préventive</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Date souhaitée</label>
+              <input type="date" id="date" required>
+            </div>
+            <div class="form-group">
+              <label>Heure souhaitée</label>
+              <input type="time" id="heure" min="08:00" max="17:00" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Message (optionnel)</label>
+            <textarea id="message" placeholder="Décrivez brièvement votre motif..."></textarea>
+          </div>
+          <button type="submit" class="btn-submit-form">
+            <i class="fa-solid fa-check"></i> Confirmer le rendez-vous
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-brand">Medix<span> Care</span></div>
+  <div class="footer-links">
+    <a href="#accueil">Accueil</a>
+    <a href="#fonctionnalites">Fonctionnalités</a>
+    <a href="#equipe">Équipe</a>
+    <a href="#horaires">Horaires</a>
+    <a href="#contact">Contact</a>
+    <a href="login.html">Se connecter</a>
+  </div>
+  <p>© 2026 Medix Care — Solution de gestion médicale. Tous droits réservés.</p>
+</footer>
+
+<!-- ═══ TOAST ═════════════════════════════════════════════════ -->
+<div id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="20 6 9 17 4 12"/>
+  </svg>
+  Rendez-vous envoyé avec succès !
+</div>
+
+<!-- ═══ MODAL NON CONNECTÉ ════════════════════════════════════ -->
+<div id="modal-overlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+      </svg>
+    </div>
+    <h3>Connexion requise</h3>
+    <p>Vous devez être connecté pour prendre un rendez-vous depuis votre espace patient.</p>
+    <div class="modal-actions">
+      <a href="login.html" class="modal-btn-primary">Se connecter</a>
+      <a href="login.html" class="modal-btn-outline">S'inscrire</a>
+    </div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+</div>
+
+<!-- ═══ SCRIPT ════════════════════════════════════════════════ -->
+<script>
+
+  /* ── Navbar scroll ── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 30);
+  });
+
+  /* ── Active nav link ── */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  sections.forEach(section => {
+    new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.classList.remove('active'));
+          const lnk = document.querySelector(`.nav-links a[href="#${e.target.id}"]`);
+          if (lnk) lnk.classList.add('active');
+        }
+      });
+    }, { threshold: 0.4 }).observe(section);
+  });
+
+  /* ── Scroll reveal ── */
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  /* ── Date min ── */
+  const dateInput = document.getElementById('date');
+  if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+
+  /* ── Vérification connexion ── */
+  function isLoggedIn() {
+    const token = localStorage.getItem('token');
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return payload.exp > Math.floor(Date.now() / 1000);
+    } catch (e) { return false; }
+  }
+
+  /* ── Modal ── */
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('show');
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* ── Toast ── */
+  function showToast(message, type = 'success') {
+    const t = document.getElementById('toast');
+    t.innerHTML = type === 'success'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;stroke:#34d399"><polyline points="20 6 9 17 4 12"/></svg> ${message}`
+      : `<i class="fa-solid fa-xmark" style="color:#ef4444"></i> ${message}`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  /* ── Formulaire RDV ── */
+  async function submitForm(e) {
+    e.preventDefault();
+
+    if (!isLoggedIn()) {
+      document.getElementById('modal-overlay').classList.add('show');
+      return;
+    }
+
+    const data = {
+      prenom:  document.getElementById('prenom').value,
+      nom:     document.getElementById('nom').value,
+      tel:     document.getElementById('tel').value,
+      email:   document.getElementById('email').value,
+      service: document.getElementById('service').value,
+      date:    document.getElementById('date').value,
+      heure:   document.getElementById('heure').value,
+      message: document.getElementById('message').value,
+    };
+
+    const token = localStorage.getItem('token');
+
+    try {
+      const res = await fetch('/api/rendezvous', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        document.getElementById('rdvForm').reset();
+        showToast('Rendez-vous envoyé avec succès !');
+      } else {
+        const err = await res.json();
+        showToast(err.message || 'Erreur lors de l\'envoi.', 'error');
+      }
+    } catch (err) {
+      showToast('Erreur réseau. Réessayez.', 'error');
+    }
+  }
+
+</script>
+
+</body>
+</html>

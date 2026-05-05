@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Rendez-vous — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .dash-sidebar { background: #0d1f35; }
+    .sidebar-logo .logo-icon { background: linear-gradient(135deg, #00c4b3, #0052d4); }
+    .nav-menu li.active a { background: rgba(0,196,179,0.15); color: #00c4b3; border-left: 3px solid #00c4b3; }
+  </style>
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-user-doctor"></i></div>
+      <div class="logo-text"><h2 class="brand">Cabinet Médical</h2><small>Espace médecin</small></div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-medecin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients-medecin.html"><i class="fa-solid fa-user-group"></i> Mes Patients</a></li>
+      <li class="active"><a href="rendezvous-medecin.html"><i class="fa-solid fa-calendar-check"></i> Mes Rendez-vous</a></li>
+      <li><a href="consultations-medecin.html"><i class="fa-solid fa-stethoscope"></i> Mes Consultations</a></li>
+      <li><a href="ordonnances-medecin.html"><i class="fa-solid fa-capsules"></i> Mes Ordonnances</a></li>
+      <li><a href="revenus-medecin.html"><i class="fa-solid fa-money-bill-wave"></i> Mes Revenus</a></li>
+      <li><a href="notifications-medecin.html"><i class="fa-solid fa-bell"></i> Notifications <span class="nav-badge" id="notif-count">0</span></a></li>
+      <li><a href="profil-medecin.html"><i class="fa-solid fa-user"></i> Mon Profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">DR</div>
+      <div class="user-details"><span id="display-name">Médecin</span><small>Médecin</small></div>
+      <button onclick="handleLogout()" class="logout-btn"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </nav>
+
+  <main class="dash-content">
+    <header class="content-header">
+      <div><h1>Mes Rendez-vous</h1><p class="header-sub">Gérer vos rendez-vous</p></div>
+    </header>
+
+    <div class="mini-stats">
+      <div class="mini-stat"><i class="fa-solid fa-calendar-check"></i><div><strong id="stat-total">0</strong><span>Total</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-clock"></i><div><strong id="stat-attente">0</strong><span>En attente</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-circle-check"></i><div><strong id="stat-confirme">0</strong><span>Confirmés</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-calendar-day"></i><div><strong id="stat-today">0</strong><span>Aujourd'hui</span></div></div>
+    </div>
+
+    <div class="white-card">
+      <div class="table-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="search-input" placeholder="Rechercher..." oninput="filterTable()">
+        </div>
+        <select id="filter-statut" onchange="filterTable()" class="filter-select">
+          <option value="">Tous les statuts</option>
+          <option value="en_attente">En attente</option>
+          <option value="confirme">Confirmé</option>
+          <option value="annule">Annulé</option>
+          <option value="termine">Terminé</option>
+        </select>
+        <span class="total-count">Total : <strong id="count-display">0</strong></span>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date & Heure</th>
+            <th>Patient</th>
+            <th>Motif</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>Aucun rendez-vous</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/main.js"></script>
+<script>
+  checkAccess('medecin');
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent = user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  let rdvList = [];
+
+  async function loadRDV() {
+    try {
+      const res  = await fetch('/api/medecin/rendezvous', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      rdvList    = data;
+      renderTable(data);
+      updateStats(data);
+      document.getElementById('count-display').textContent = data.length;
+    } catch (e) { showToast('Erreur chargement RDV.', 'error'); }
+  }
+
+  function updateStats(data) {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stat-total').textContent    = data.length;
+    document.getElementById('stat-attente').textContent  = data.filter(r => r.statut === 'en_attente').length;
+    document.getElementById('stat-confirme').textContent = data.filter(r => r.statut === 'confirme').length;
+    document.getElementById('stat-today').textContent    = data.filter(r => r.date && r.date.startsWith(today)).length;
+  }
+
+  function filterTable() {
+    const q      = document.getElementById('search-input').value.toLowerCase();
+    const statut = document.getElementById('filter-statut').value;
+    const filtered = rdvList.filter(r => {
+      const matchQ = r.patient_nom.toLowerCase().includes(q) || (r.motif && r.motif.toLowerCase().includes(q));
+      const matchS = !statut || r.statut === statut;
+      return matchQ && matchS;
+    });
+    renderTable(filtered);
+    document.getElementById('count-display').textContent = filtered.length;
+  }
+
+  function badgeStatut(statut) {
+    const map = {
+      en_attente: { class: 'badge-warn',  label: '🟡 En attente' },
+      confirme:   { class: 'badge-green', label: '🟢 Confirmé'   },
+      annule:     { class: 'badge-red',   label: '🔴 Annulé'     },
+      termine:    { class: 'badge-muted', label: '⚫ Terminé'    }
+    };
+    const s = map[statut] || { class: 'badge-muted', label: statut };
+    return `<span class="badge ${s.class}">${s.label}</span>`;
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>Aucun rendez-vous</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(r => `
+      <tr>
+        <td>
+          <strong>${new Date(r.date).toLocaleDateString('fr-FR')}</strong>
+          <br><small style="color:#6b7c9a">${new Date(r.date).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}</small>
+        </td>
+        <td>
+          <div class="user-cell">
+            <div class="cell-avatar">${r.patient_nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}</div>
+            <div>
+              <strong>${r.patient_nom}</strong>
+              <br><small style="color:#6b7c9a">${r.patient_tel || ''}</small>
+            </div>
+          </div>
+        </td>
+        <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.motif || '—'}</td>
+        <td>${badgeStatut(r.statut)}</td>
+        <td>
+          <div class="action-btns">
+            ${r.statut === 'en_attente' ? `
+              <button class="action-btn confirm" onclick="updateStatut(${r.id}, 'confirme')" title="Confirmer">
+                <i class="fa-solid fa-check"></i>
+              </button>
+              <button class="action-btn cancel" onclick="updateStatut(${r.id}, 'annule')" title="Annuler">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            ` : r.statut === 'confirme' ? `
+              <button class="action-btn cancel" onclick="updateStatut(${r.id}, 'annule')" title="Annuler">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+              <button class="action-btn" onclick="updateStatut(${r.id}, 'termine')" title="Terminer" style="color:#6b7c9a">
+                <i class="fa-solid fa-flag-checkered"></i>
+              </button>
+            ` : '—'}
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  async function updateStatut(id, statut) {
+    try {
+      const res  = await fetch(`/api/medecin/rendezvous/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ statut })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const msgs = { confirme: '✓ RDV confirmé !', annule: '✓ RDV annulé.', termine: '✓ RDV terminé.' };
+        showToast(msgs[statut] || data.message);
+        loadRDV();
+      } else { showToast(data.message, 'error'); }
+    } catch (e) { showToast('Erreur mise à jour.', 'error'); }
+  }
+
+  loadRDV();
+</script>
+</body>
+</html>

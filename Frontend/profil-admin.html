@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon Profil Admin — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+
+    /* ─── PROFIL HERO ADMIN ─────────────── */
+    .profil-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .profil-hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .profil-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -50px; left: 40%;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .profil-avatar-big {
+      width: 100px; height: 100px;
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; font-weight: 800; color: white;
+      background: linear-gradient(135deg, #ff4d6d, #7c3aed);
+      box-shadow: 0 12px 32px rgba(124,58,237,0.4);
+      flex-shrink: 0;
+      position: relative; z-index: 1;
+      border: 3px solid rgba(255,255,255,0.2);
+    }
+
+    .profil-hero-info { position: relative; z-index: 1; flex: 1; }
+
+    .profil-hero-info h2 {
+      font-size: 24px; font-weight: 700;
+      color: white; margin-bottom: 6px;
+    }
+
+    .profil-hero-info p {
+      font-size: 13px; color: rgba(255,255,255,0.65);
+      margin-bottom: 16px;
+    }
+
+    .profil-badges { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .profil-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.85);
+      font-size: 12px; font-weight: 500;
+      padding: 5px 12px; border-radius: 20px;
+    }
+
+    .profil-badge.admin-badge {
+      background: rgba(255,77,109,0.2);
+      border-color: rgba(255,77,109,0.3);
+      color: #ff9ab0;
+    }
+
+    /* ─── STATS ADMIN ───────────────────── */
+    .profil-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .pstat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid rgba(0,0,0,0.05);
+      transition: transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+
+    .pstat-card:hover { transform: translateY(-2px); }
+
+    .pstat-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px; border-radius: 0 0 16px 16px;
+    }
+
+    .pstat-card:nth-child(1)::after { background: #1e6fff; }
+    .pstat-card:nth-child(2)::after { background: #00c48c; }
+    .pstat-card:nth-child(3)::after { background: #ffb347; }
+    .pstat-card:nth-child(4)::after { background: #ff4d6d; }
+
+    .pstat-icon {
+      width: 46px; height: 46px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+
+    .pstat-icon.blue   { background: rgba(30,111,255,0.1);  color: #1e6fff; }
+    .pstat-icon.green  { background: rgba(0,196,140,0.1);   color: #00c48c; }
+    .pstat-icon.orange { background: rgba(255,179,71,0.1);  color: #ffb347; }
+    .pstat-icon.red    { background: rgba(255,77,109,0.1);  color: #ff4d6d; }
+
+    .pstat-num { font-size: 22px; font-weight: 700; color: #1a2340; line-height: 1; }
+    .pstat-lbl { font-size: 12px; color: #6b7c9a; margin-top: 3px; }
+
+    /* ─── FORM CARDS ────────────────────── */
+    .profil-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .profil-section {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .profil-section.full { grid-column: 1 / -1; }
+
+    .section-head {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f0f4f8;
+    }
+
+    .section-head-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    .shi-blue   { background: rgba(30,111,255,0.1);  color: #1e6fff; }
+    .shi-green  { background: rgba(0,196,140,0.1);   color: #00c48c; }
+    .shi-red    { background: rgba(255,77,109,0.1);  color: #ff4d6d; }
+    .shi-purple { background: rgba(124,58,237,0.1);  color: #7c3aed; }
+
+    .section-head h3 { font-size: 14px; font-weight: 700; color: #1a2340; }
+
+    .form-col label {
+      font-size: 11px; font-weight: 600;
+      color: #6b7c9a; text-transform: uppercase;
+      letter-spacing: 0.5px; display: block; margin-bottom: 6px;
+    }
+
+    .form-col input,
+    .form-col select {
+      width: 100%;
+      padding: 10px 13px;
+      background: #f8fafc;
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 10px;
+      color: #1a2340; font-size: 13px;
+      outline: none; transition: all 0.2s;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .form-col input:focus,
+    .form-col select:focus {
+      border-color: #1e6fff;
+      box-shadow: 0 0 0 3px rgba(30,111,255,0.1);
+      background: white;
+    }
+
+    .form-col input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-bottom: 14px;
+    }
+
+    .form-1col { margin-bottom: 14px; }
+
+    /* ─── PASSWORD STRENGTH ─────────────── */
+    .pass-strength {
+      height: 4px; border-radius: 2px;
+      background: #f0f4f8; margin-top: 6px; overflow: hidden;
+    }
+
+    .pass-strength-bar {
+      height: 100%; border-radius: 2px;
+      transition: all 0.3s; width: 0%;
+    }
+
+    .pass-hint { font-size: 11px; color: #6b7c9a; margin-top: 4px; }
+
+    /* ─── ACTIVITY LOG ──────────────────── */
+    .activity-list { list-style: none; }
+
+    .activity-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f0f4f8;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .act-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+
+    .act-icon.blue   { background: rgba(30,111,255,0.1);  color: #1e6fff; }
+    .act-icon.green  { background: rgba(0,196,140,0.1);   color: #00c48c; }
+    .act-icon.orange { background: rgba(255,179,71,0.1);  color: #ffb347; }
+    .act-icon.red    { background: rgba(255,77,109,0.1);  color: #ff4d6d; }
+
+    .act-detail p { font-size: 13px; font-weight: 500; color: #1a2340; }
+    .act-detail small { font-size: 11px; color: #6b7c9a; }
+
+    /* ─── SAVE BAR ──────────────────────── */
+    .save-bar {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid #f0f4f8;
+      flex-wrap: wrap; gap: 10px;
+    }
+
+    .save-bar small { font-size: 12px; color: #6b7c9a; }
+
+    .btn-save {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #1e6fff; color: white;
+      padding: 11px 22px; border-radius: 10px;
+      border: none; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'Segoe UI', sans-serif;
+      box-shadow: 0 4px 14px rgba(30,111,255,0.3);
+    }
+
+    .btn-save:hover { background: #0052d4; transform: translateY(-1px); }
+
+    .form-error { font-size: 12px; color: #ff4d6d; margin-top: 4px; display: block; }
+
+    @media (max-width: 768px) {
+      .profil-stats { grid-template-columns: repeat(2, 1fr); }
+      .profil-grid  { grid-template-columns: 1fr; }
+      .form-2col    { grid-template-columns: 1fr; }
+      .profil-hero  { flex-direction: column; text-align: center; }
+    }
+
+  </style>
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+
+  <!-- ─── SIDEBAR ─────────────────────── -->
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-hospital"></i></div>
+      <div class="logo-text">
+        <h2 class="brand">Cabinet Médical</h2>
+        <small>Système de gestion</small>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-admin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Patients</a></li>
+      <li><a href="rendezvous.html"><i class="fa-solid fa-calendar-check"></i> Rendez-vous</a></li>
+      <li><a href="facturation.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturation</a></li>
+      <li><a href="medecins.html"><i class="fa-solid fa-user-doctor"></i> Médecins</a></li>
+      <li><a href="utilisateurs.html"><i class="fa-solid fa-users-gear"></i> Utilisateurs</a></li>
+      <li><a href="notifications.html"><i class="fa-solid fa-bell"></i> Notifications <span class="nav-badge" id="notif-count">0</span></a></li>
+      <li class="active"><a href="profil-admin.html"><i class="fa-solid fa-user"></i> Mon Profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">AD</div>
+      <div class="user-details">
+        <span id="display-name">Admin</span>
+        <small>Administrateur</small>
+      </div>
+      <button onclick="handleLogout()" class="logout-btn">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─── CONTENU ──────────────────────── -->
+  <main class="dash-content">
+
+    <header class="content-header">
+      <div>
+        <h1>Mon Profil</h1>
+        <p class="header-sub">Gérer votre compte administrateur</p>
+      </div>
+    </header>
+
+    <!-- HERO PROFIL -->
+    <div class="profil-hero">
+      <div class="profil-avatar-big" id="profil-avatar">AD</div>
+      <div class="profil-hero-info">
+        <h2 id="profil-nom">—</h2>
+        <p id="profil-email-display">—</p>
+        <div class="profil-badges">
+          <span class="profil-badge admin-badge">
+            <i class="fa-solid fa-shield-halved"></i> Administrateur
+          </span>
+          <span class="profil-badge">
+            <i class="fa-solid fa-circle" style="color:#00c48c;font-size:8px"></i> Actif
+          </span>
+          <span class="profil-badge" id="badge-date">
+            <i class="fa-solid fa-calendar"></i> —
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="profil-stats">
+      <div class="pstat-card">
+        <div class="pstat-icon blue"><i class="fa-solid fa-user-group"></i></div>
+        <div>
+          <div class="pstat-num" id="pstat-patients">0</div>
+          <div class="pstat-lbl">Patients</div>
+        </div>
+      </div>
+      <div class="pstat-card">
+        <div class="pstat-icon green"><i class="fa-solid fa-user-doctor"></i></div>
+        <div>
+          <div class="pstat-num" id="pstat-medecins">0</div>
+          <div class="pstat-lbl">Médecins</div>
+        </div>
+      </div>
+      <div class="pstat-card">
+        <div class="pstat-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+        <div>
+          <div class="pstat-num" id="pstat-rdv">0</div>
+          <div class="pstat-lbl">RDV aujourd'hui</div>
+        </div>
+      </div>
+      <div class="pstat-card">
+        <div class="pstat-icon red"><i class="fa-solid fa-users"></i></div>
+        <div>
+          <div class="pstat-num" id="pstat-users">0</div>
+          <div class="pstat-lbl">Utilisateurs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAIRES -->
+    <div class="profil-grid">
+
+      <!-- Infos personnelles -->
+      <div class="profil-section">
+        <div class="section-head">
+          <div class="section-head-icon shi-blue"><i class="fa-solid fa-user-shield"></i></div>
+          <h3>Informations administrateur</h3>
+        </div>
+        <div class="form-1col form-col">
+          <label>Nom complet *</label>
+          <input type="text" id="p-nom" placeholder="Nom complet" onkeydown="inputNomOnly(event)">
+        </div>
+        <div class="form-1col form-col">
+          <label>Email</label>
+          <input type="email" id="p-email" disabled style="opacity:0.6">
+        </div>
+        <small class="form-error" id="info-error"></small>
+        <div class="save-bar">
+          <small><i class="fa-solid fa-shield-halved" style="color:#1e6fff"></i> Compte sécurisé</small>
+          <button class="btn-save" onclick="saveInfos()">
+            <i class="fa-solid fa-check"></i> Enregistrer
+          </button>
+        </div>
+      </div>
+
+      <!-- Changer mot de passe -->
+      <div class="profil-section">
+        <div class="section-head">
+          <div class="section-head-icon shi-red"><i class="fa-solid fa-lock"></i></div>
+          <h3>Sécurité du compte</h3>
+        </div>
+        <div class="form-1col form-col">
+          <label>Ancien mot de passe</label>
+          <input type="password" id="p-old-pass" placeholder="••••••••">
+        </div>
+        <div class="form-1col form-col">
+          <label>Nouveau mot de passe</label>
+          <input type="password" id="p-new-pass" placeholder="Minimum 8 caractères"
+            oninput="checkPassStrength(this.value)">
+          <div class="pass-strength">
+            <div class="pass-strength-bar" id="pass-bar"></div>
+          </div>
+          <p class="pass-hint" id="pass-hint">Entrez un mot de passe</p>
+        </div>
+        <div class="form-1col form-col">
+          <label>Confirmer mot de passe</label>
+          <input type="password" id="p-confirm-pass" placeholder="Répéter le mot de passe">
+        </div>
+        <small class="form-error" id="pass-error"></small>
+        <div class="save-bar">
+          <small><i class="fa-solid fa-lock" style="color:#ff4d6d"></i> Changement sécurisé</small>
+          <button class="btn-save" style="background:#ff4d6d;box-shadow:0 4px 14px rgba(255,77,109,0.3)" onclick="savePassword()">
+            <i class="fa-solid fa-key"></i> Changer
+          </button>
+        </div>
+      </div>
+
+      <!-- Activité récente -->
+      <div class="profil-section full">
+        <div class="section-head">
+          <div class="section-head-icon shi-purple"><i class="fa-solid fa-clock-rotate-left"></i></div>
+          <h3>Activité récente du système</h3>
+        </div>
+        <ul class="activity-list" id="activity-list">
+          <li class="activity-item">
+            <div class="act-icon blue"><i class="fa-solid fa-right-to-bracket"></i></div>
+            <div class="act-detail">
+              <p>Connexion administrateur</p>
+              <small>Aujourd'hui</small>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="act-icon green"><i class="fa-solid fa-user-plus"></i></div>
+            <div class="act-detail">
+              <p>Nouveau patient enregistré</p>
+              <small id="act-patients-date">—</small>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="act-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+            <div class="act-detail">
+              <p>Rendez-vous du jour</p>
+              <small id="act-rdv-count">0 rendez-vous aujourd'hui</small>
+            </div>
+          </li>
+          <li class="activity-item">
+            <div class="act-icon red"><i class="fa-solid fa-bell"></i></div>
+            <div class="act-detail">
+              <p>Notifications non lues</p>
+              <small id="act-notif-count">0 notification(s)</small>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/main.js"></script>
+<script>
+  checkAccess('admin');
+
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent =
+      user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  // ─── FORCE MOT DE PASSE ──────────────
+  function checkPassStrength(val) {
+    const bar  = document.getElementById('pass-bar');
+    const hint = document.getElementById('pass-hint');
+    let score  = 0;
+    if (val.length >= 8)           score++;
+    if (/[A-Z]/.test(val))         score++;
+    if (/[0-9]/.test(val))         score++;
+    if (/[^A-Za-z0-9]/.test(val))  score++;
+
+    const colors = ['#ff4d6d', '#ffb347', '#1e6fff', '#00c48c'];
+    const labels = ['Très faible', 'Faible', 'Moyen', 'Fort'];
+    const widths = ['25%', '50%', '75%', '100%'];
+
+    if (val.length === 0) {
+      bar.style.width = '0%';
+      hint.textContent = 'Entrez un mot de passe';
+      hint.style.color = '#6b7c9a';
+      return;
+    }
+
+    bar.style.background = colors[score - 1] || '#ff4d6d';
+    bar.style.width      = widths[score - 1] || '25%';
+    hint.textContent     = labels[score - 1] || 'Très faible';
+    hint.style.color     = colors[score - 1] || '#ff4d6d';
+  }
+
+  // ─── CHARGER PROFIL ──────────────────
+  async function loadProfil() {
+    try {
+      // utiliser les infos du localStorage
+      if (user) {
+        document.getElementById('profil-nom').textContent          = user.nom   || '—';
+        document.getElementById('profil-email-display').textContent = user.email || '—';
+        document.getElementById('profil-avatar').textContent =
+          user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+        document.getElementById('p-nom').value   = user.nom   || '';
+        document.getElementById('p-email').value = user.email || '';
+        document.getElementById('badge-date').innerHTML =
+          `<i class="fa-solid fa-calendar"></i> Membre depuis ${new Date(user.created_at || Date.now()).getFullYear()}`;
+      }
+    } catch (e) { console.log('Erreur profil', e); }
+  }
+
+  // ─── CHARGER STATS ───────────────────
+  async function loadStats() {
+    try {
+      const res  = await fetch('/api/admin/stats', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      document.getElementById('pstat-patients').textContent = data.patients || 0;
+      document.getElementById('pstat-medecins').textContent = data.medecins || 0;
+      document.getElementById('pstat-rdv').textContent      = data.rdv      || 0;
+
+      document.getElementById('act-rdv-count').textContent =
+        `${data.rdv || 0} rendez-vous aujourd'hui`;
+
+      // notifs
+      const resN = await fetch('/api/admin/notifications/count', { headers: { 'Authorization': `Bearer ${token}` } });
+      const dataN = await resN.json();
+      document.getElementById('act-notif-count').textContent =
+        `${dataN.count || 0} notification(s) non lue(s)`;
+
+      // users
+      const resU = await fetch('/api/admin/utilisateurs', { headers: { 'Authorization': `Bearer ${token}` } });
+      const dataU = await resU.json();
+      document.getElementById('pstat-users').textContent = dataU.length || 0;
+
+    } catch (e) { console.log('Erreur stats', e); }
+  }
+
+  // ─── SAUVEGARDER INFOS ───────────────
+  async function saveInfos() {
+    const nom = document.getElementById('p-nom').value.trim();
+    document.getElementById('info-error').textContent = '';
+
+    if (!validerNom(nom)) {
+      document.getElementById('info-error').textContent = 'Le nom doit contenir uniquement des lettres.';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/profil', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ nom })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('✓ Profil mis à jour !');
+        const u = JSON.parse(localStorage.getItem('user'));
+        u.nom = nom;
+        localStorage.setItem('user', JSON.stringify(u));
+        loadProfil();
+      } else {
+        document.getElementById('info-error').textContent = data.message;
+      }
+    } catch (e) {
+      document.getElementById('info-error').textContent = 'Erreur serveur.';
+    }
+  }
+
+  // ─── CHANGER MOT DE PASSE ────────────
+  async function savePassword() {
+    const oldPass     = document.getElementById('p-old-pass').value.trim();
+    const newPass     = document.getElementById('p-new-pass').value.trim();
+    const confirmPass = document.getElementById('p-confirm-pass').value.trim();
+
+    document.getElementById('pass-error').textContent = '';
+
+    if (!oldPass) {
+      document.getElementById('pass-error').textContent = 'Entrez votre ancien mot de passe.';
+      return;
+    }
+    if (!validerMotDePasse(newPass)) {
+      document.getElementById('pass-error').textContent = 'Minimum 8 caractères.';
+      return;
+    }
+    if (newPass !== confirmPass) {
+      document.getElementById('pass-error').textContent = 'Les mots de passe ne correspondent pas.';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/profil/password', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ oldPassword: oldPass, newPassword: newPass })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('✓ Mot de passe modifié !');
+        document.getElementById('p-old-pass').value     = '';
+        document.getElementById('p-new-pass').value     = '';
+        document.getElementById('p-confirm-pass').value = '';
+        checkPassStrength('');
+      } else {
+        document.getElementById('pass-error').textContent = data.message;
+      }
+    } catch (e) {
+      document.getElementById('pass-error').textContent = 'Erreur serveur.';
+    }
+  }
+
+  loadProfil();
+  loadStats();
+</script>
+</body>
+</html>

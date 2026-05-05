@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mes Consultations — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .dash-sidebar { background: #0d1f35; }
+    .sidebar-logo .logo-icon { background: linear-gradient(135deg, #00c4b3, #0052d4); }
+    .nav-menu li.active a { background: rgba(0,196,179,0.15); color: #00c4b3; border-left: 3px solid #00c4b3; }
+  </style>
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-user-doctor"></i></div>
+      <div class="logo-text"><h2 class="brand">Cabinet Médical</h2><small>Espace médecin</small></div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-medecin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients-medecin.html"><i class="fa-solid fa-user-group"></i> Mes Patients</a></li>
+      <li><a href="rendezvous-medecin.html"><i class="fa-solid fa-calendar-check"></i> Mes Rendez-vous</a></li>
+      <li class="active"><a href="consultations-medecin.html"><i class="fa-solid fa-stethoscope"></i> Mes Consultations</a></li>
+      <li><a href="ordonnances-medecin.html"><i class="fa-solid fa-capsules"></i> Mes Ordonnances</a></li>
+      <li><a href="revenus-medecin.html"><i class="fa-solid fa-money-bill-wave"></i> Mes Revenus</a></li>
+      <li><a href="notifications-medecin.html"><i class="fa-solid fa-bell"></i> Notifications <span class="nav-badge" id="notif-count">0</span></a></li>
+      <li><a href="profil-medecin.html"><i class="fa-solid fa-user"></i> Mon Profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">DR</div>
+      <div class="user-details"><span id="display-name">Médecin</span><small>Médecin</small></div>
+      <button onclick="handleLogout()" class="logout-btn"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </nav>
+
+  <main class="dash-content">
+    <header class="content-header">
+      <div><h1>Mes Consultations</h1><p class="header-sub">Gérer vos consultations</p></div>
+      <button class="btn-primary" onclick="openModal('add')">
+        <i class="fa-solid fa-plus"></i> Nouvelle consultation
+      </button>
+    </header>
+
+    <div class="mini-stats">
+      <div class="mini-stat"><i class="fa-solid fa-stethoscope"></i><div><strong id="stat-total">0</strong><span>Total</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-calendar-day"></i><div><strong id="stat-today">0</strong><span>Aujourd'hui</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-calendar-week"></i><div><strong id="stat-mois">0</strong><span>Ce mois</span></div></div>
+      <div class="mini-stat"><i class="fa-solid fa-money-bill-wave"></i><div><strong id="stat-revenus">0 DA</strong><span>Revenus ce mois</span></div></div>
+    </div>
+
+    <div class="white-card">
+      <div class="table-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="search-input" placeholder="Rechercher..." oninput="filterTable()">
+        </div>
+        <span class="total-count">Total : <strong id="count-display">0</strong></span>
+      </div>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Patient</th>
+            <th>Symptômes</th>
+            <th>Diagnostic</th>
+            <th>Prix</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-stethoscope"></i><p>Aucune consultation</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL AJOUTER/MODIFIER -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Nouvelle consultation</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="consult-id">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Patient *</label>
+          <select id="c-patient"><option value="">-- Choisir --</option></select>
+        </div>
+        <div class="form-col">
+          <label>Date *</label>
+          <input type="datetime-local" id="c-date">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col full">
+          <label>Symptômes</label>
+          <textarea id="c-symptomes" rows="3" placeholder="Décrire les symptômes..."></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col full">
+          <label>Diagnostic</label>
+          <textarea id="c-diagnostic" rows="3" placeholder="Diagnostic médical..."></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Prix (DA)</label>
+          <input type="number" id="c-prix" placeholder="Ex: 1500">
+        </div>
+        <div class="form-col">
+          <label>Statut paiement</label>
+          <select id="c-paiement">
+            <option value="paye">Payé</option>
+            <option value="en_attente">En attente</option>
+          </select>
+        </div>
+      </div>
+      <small class="form-error" id="modal-error"></small>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="submitModal()">
+        <i class="fa-solid fa-check"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMATION SUPPRESSION -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Confirmer la suppression</h3>
+      <button class="modal-close" onclick="closeConfirm()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#6b7c9a;font-size:14px">Voulez-vous vraiment supprimer cette consultation ?</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeConfirm()">Annuler</button>
+      <button class="btn-danger" id="confirm-delete"><i class="fa-solid fa-trash"></i> Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="js/main.js"></script>
+<script>
+  checkAccess('medecin');
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent = user.nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  let consultList = [];
+  let currentMode = 'add';
+
+  async function loadPatients() {
+    try {
+      const res  = await fetch('/api/medecin/patients', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      const sel  = document.getElementById('c-patient');
+      data.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id; opt.textContent = p.nom;
+        sel.appendChild(opt);
+      });
+    } catch (e) { console.log('Erreur patients'); }
+  }
+
+  async function loadConsultations() {
+    try {
+      const res  = await fetch('/api/medecin/consultations', { headers: { 'Authorization': `Bearer ${token}` } });
+      const data = await res.json();
+      consultList = data;
+      renderTable(data);
+      updateStats(data);
+      document.getElementById('count-display').textContent = data.length;
+    } catch (e) { showToast('Erreur chargement.', 'error'); }
+  }
+
+  function updateStats(data) {
+    const today = new Date().toISOString().split('T')[0];
+    const mois  = new Date().getMonth() + 1;
+    document.getElementById('stat-total').textContent   = data.length;
+    document.getElementById('stat-today').textContent   = data.filter(c => c.date && c.date.startsWith(today)).length;
+    document.getElementById('stat-mois').textContent    = data.filter(c => new Date(c.date).getMonth()+1 === mois).length;
+    const revenus = data.filter(c => new Date(c.date).getMonth()+1 === mois).reduce((s,c) => s + parseFloat(c.prix||0), 0);
+    document.getElementById('stat-revenus').textContent = revenus.toFixed(0) + ' DA';
+  }
+
+  function filterTable() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const filtered = consultList.filter(c =>
+      c.patient_nom.toLowerCase().includes(q) ||
+      (c.diagnostic && c.diagnostic.toLowerCase().includes(q)) ||
+      (c.symptomes && c.symptomes.toLowerCase().includes(q))
+    );
+    renderTable(filtered);
+    document.getElementById('count-display').textContent = filtered.length;
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><i class="fa-solid fa-stethoscope"></i><p>Aucune consultation</p></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(c => `
+      <tr>
+        <td>${new Date(c.date).toLocaleDateString('fr-FR')}</td>
+        <td>
+          <div class="user-cell">
+            <div class="cell-avatar">${c.patient_nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}</div>
+            <span>${c.patient_nom}</span>
+          </div>
+        </td>
+        <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6b7c9a">${c.symptomes || '—'}</td>
+        <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.diagnostic || '—'}</td>
+        <td><span class="badge badge-green">${c.prix || 0} DA</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn edit" onclick="openModal('edit', ${JSON.stringify(c).replace(/"/g,'&quot;')})" title="Modifier">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="action-btn" onclick="creerOrdonnance(${c.id})" title="Ordonnance" style="color:#00c4b3">
+              <i class="fa-solid fa-capsules"></i>
+            </button>
+            <button class="action-btn delete" onclick="confirmDelete(${c.id})" title="Supprimer">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function openModal(mode, consult = null) {
+    currentMode = mode;
+    document.getElementById('modal-error').textContent = '';
+    if (mode === 'add') {
+      document.getElementById('modal-title').textContent = 'Nouvelle consultation';
+      document.getElementById('consult-id').value  = '';
+      document.getElementById('c-patient').value   = '';
+      document.getElementById('c-date').value      = new Date().toISOString().slice(0,16);
+      document.getElementById('c-symptomes').value = '';
+      document.getElementById('c-diagnostic').value = '';
+      document.getElementById('c-prix').value      = '';
+      document.getElementById('c-paiement').value  = 'paye';
+    } else {
+      document.getElementById('modal-title').textContent  = 'Modifier la consultation';
+      document.getElementById('consult-id').value  = consult.id;
+      document.getElementById('c-patient').value   = consult.patient_id;
+      document.getElementById('c-date').value      = new Date(consult.date).toISOString().slice(0,16);
+      document.getElementById('c-symptomes').value = consult.symptomes || '';
+      document.getElementById('c-diagnostic').value = consult.diagnostic || '';
+      document.getElementById('c-prix').value      = consult.prix || '';
+      document.getElementById('c-paiement').value  = consult.statut_paiement || 'paye';
+    }
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+  async function submitModal() {
+    const patient_id = document.getElementById('c-patient').value;
+    const date       = document.getElementById('c-date').value;
+    const symptomes  = document.getElementById('c-symptomes').value.trim();
+    const diagnostic = document.getElementById('c-diagnostic').value.trim();
+    const prix       = document.getElementById('c-prix').value;
+    const statut_paiement = document.getElementById('c-paiement').value;
+    const id         = document.getElementById('consult-id').value;
+
+    if (!date) { document.getElementById('modal-error').textContent = 'La date est obligatoire.'; return; }
+    if (currentMode === 'add' && !patient_id) { document.getElementById('modal-error').textContent = 'Le patient est obligatoire.'; return; }
+
+    try {
+      let res;
+      if (currentMode === 'add') {
+        res = await fetch('/api/medecin/consultations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ patient_id, date, symptomes, diagnostic, prix, statut_paiement })
+        });
+      } else {
+        res = await fetch(`/api/medecin/consultations/${id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+          body: JSON.stringify({ symptomes, diagnostic, prix, statut_paiement })
+        });
+      }
+      const data = await res.json();
+      if (res.ok) { showToast(data.message); closeModal(); loadConsultations(); }
+      else { document.getElementById('modal-error').textContent = data.message; }
+    } catch (e) { document.getElementById('modal-error').textContent = 'Erreur serveur.'; }
+  }
+
+  function creerOrdonnance(consultId) {
+    localStorage.setItem('consultation_id', consultId);
+    window.location.href = 'ordonnances-medecin.html';
+  }
+
+  function confirmDelete(id) {
+    document.getElementById('confirm-overlay').classList.add('open');
+    document.getElementById('confirm-delete').onclick = async () => {
+      try {
+        const res = await fetch(`/api/medecin/consultations/${id}`, {
+          method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok) { showToast(data.message); closeConfirm(); loadConsultations(); }
+      } catch (e) { showToast('Erreur suppression.', 'error'); }
+    };
+  }
+
+  function closeConfirm() { document.getElementById('confirm-overlay').classList.remove('open'); }
+
+  loadPatients();
+  loadConsultations();
+</script>
+</body>
+</html>

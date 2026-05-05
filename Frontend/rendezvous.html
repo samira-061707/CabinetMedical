@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rendez-vous — Cabinet Médical</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dash-body">
+<div class="dash-wrapper">
+
+  <!-- ─── SIDEBAR ─────────────────────── -->
+  <nav class="dash-sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon"><i class="fa-solid fa-hospital"></i></div>
+      <div class="logo-text">
+        <h2 class="brand">Cabinet Médical</h2>
+        <small>Système de gestion</small>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard-admin.html"><i class="fa-solid fa-chart-line"></i> Tableau de bord</a></li>
+      <li><a href="patients.html"><i class="fa-solid fa-user-group"></i> Patients</a></li>
+      <li class="active"><a href="rendezvous.html"><i class="fa-solid fa-calendar-check"></i> Rendez-vous</a></li>
+      <li><a href="facturation.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturation</a></li>
+      <li><a href="medecins.html"><i class="fa-solid fa-user-doctor"></i> Médecins</a></li>
+      <li><a href="utilisateurs.html"><i class="fa-solid fa-users-gear"></i> Utilisateurs</a></li>
+      <li>
+        <a href="notifications.html">
+          <i class="fa-solid fa-bell"></i> Notifications
+          <span class="nav-badge" id="notif-count">0</span>
+        </a>
+      </li>
+      <li><a href="parametres.html"><i class="fa-solid fa-gear"></i> Paramètres</a></li>
+      <li><a href="profil-admin.html"><i class="fa-solid fa-user"></i> Mon profil</a></li>
+    </ul>
+    <div class="sidebar-user">
+      <div class="user-avatar" id="user-initials">AD</div>
+      <div class="user-details">
+        <span id="display-name">Admin</span>
+        <small>Administrateur</small>
+      </div>
+      <button onclick="handleLogout()" class="logout-btn">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ─── CONTENU ──────────────────────── -->
+  <main class="dash-content">
+
+    <header class="content-header">
+      <div>
+        <h1>Rendez-vous</h1>
+        <p class="header-sub">Gérer les rendez-vous du cabinet</p>
+      </div>
+      <button class="btn-primary" onclick="openModal()">
+        <i class="fa-solid fa-plus"></i> Prendre un RDV
+      </button>
+    </header>
+
+    <!-- MINI STATS -->
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div><strong id="stat-total">0</strong><span>Total RDV</span></div>
+      </div>
+      <div class="mini-stat">
+        <i class="fa-solid fa-calendar-day"></i>
+        <div><strong id="stat-today">0</strong><span>Aujourd'hui</span></div>
+      </div>
+      <div class="mini-stat">
+        <i class="fa-solid fa-clock"></i>
+        <div><strong id="stat-attente">0</strong><span>En attente</span></div>
+      </div>
+      <div class="mini-stat">
+        <i class="fa-solid fa-circle-check"></i>
+        <div><strong id="stat-confirme">0</strong><span>Confirmés</span></div>
+      </div>
+    </div>
+
+    <div class="white-card">
+
+      <!-- TOOLBAR -->
+      <div class="table-toolbar">
+        <div class="search-box">
+          <i class="fa-solid fa-search"></i>
+          <input type="text" id="search-input" placeholder="Rechercher..." oninput="filterTable()">
+        </div>
+        <div class="toolbar-filters">
+          <select id="filter-statut" onchange="filterTable()" class="filter-select">
+            <option value="">Tous les statuts</option>
+            <option value="en_attente">En attente</option>
+            <option value="confirme">Confirmé</option>
+            <option value="annule">Annulé</option>
+            <option value="termine">Terminé</option>
+          </select>
+          <select id="filter-medecin" onchange="filterTable()" class="filter-select">
+            <option value="">Tous les médecins</option>
+          </select>
+        </div>
+        <span class="total-count">Total : <strong id="count-display">0</strong></span>
+      </div>
+
+      <!-- TABLE -->
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date & Heure</th>
+            <th>Patient</th>
+            <th>Médecin</th>
+            <th>Motif</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <i class="fa-solid fa-calendar-xmark"></i>
+                <p>Aucun rendez-vous</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </main>
+</div>
+
+<!-- ─── MODAL PRENDRE RDV ─────────────── -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-calendar-plus"></i> Prendre un rendez-vous</h3>
+      <button class="modal-close" onclick="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Patient *</label>
+          <select id="r-patient">
+            <option value="">-- Choisir un patient --</option>
+          </select>
+        </div>
+        <div class="form-col">
+          <label>Médecin *</label>
+          <select id="r-medecin">
+            <option value="">-- Choisir un médecin --</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col full">
+          <label>Date et heure *</label>
+          <input type="datetime-local" id="r-date">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col full">
+          <label>Motif</label>
+          <textarea id="r-motif" rows="3" placeholder="Motif du rendez-vous..."></textarea>
+        </div>
+      </div>
+      <small class="form-error" id="modal-error"></small>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeModal()">Annuler</button>
+      <button class="btn-primary" onclick="submitModal()">
+        <i class="fa-solid fa-check"></i> Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL CONFIRMATION SUPPRESSION ── -->
+<div class="modal-overlay" id="confirm-overlay">
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>Confirmer la suppression</h3>
+      <button class="modal-close" onclick="closeConfirm()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p style="color:#6b7c9a; font-size:14px;">
+        Voulez-vous vraiment supprimer ce rendez-vous ? Cette action est irréversible.
+      </p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-outline" onclick="closeConfirm()">Annuler</button>
+      <button class="btn-danger" id="confirm-delete">
+        <i class="fa-solid fa-trash"></i> Supprimer
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/main.js"></script>
+<script>
+  checkAccess('admin');
+
+  const user  = JSON.parse(localStorage.getItem('user'));
+  const token = localStorage.getItem('token');
+
+  if (user) {
+    document.getElementById('display-name').textContent = user.nom;
+    document.getElementById('user-initials').textContent =
+      user.nom.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  }
+
+  let rdvList = [];
+
+  // ─── CHARGER PATIENTS ET MÉDECINS ────
+  async function loadSelectOptions() {
+    try {
+      const [resP, resM] = await Promise.all([
+        fetch('/api/admin/patients',  { headers: { 'Authorization': `Bearer ${token}` } }),
+        fetch('/api/admin/medecins',  { headers: { 'Authorization': `Bearer ${token}` } })
+      ]);
+      const patients = await resP.json();
+      const medecins = await resM.json();
+
+      const selP = document.getElementById('r-patient');
+      const selM = document.getElementById('r-medecin');
+
+      patients.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.nom;
+        selP.appendChild(opt);
+      });
+
+      medecins.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = `Dr. ${m.nom} — ${m.specialite || ''}`;
+        selM.appendChild(opt);
+      });
+
+    } catch (e) { console.log('Erreur options', e); }
+  }
+
+  // ─── CHARGER RDV ─────────────────────
+  async function loadRDV() {
+    try {
+      const res  = await fetch('/api/admin/rendezvous', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      rdvList    = data;
+      renderTable(data);
+      updateStats(data);
+      populateFilters(data);
+      document.getElementById('count-display').textContent = data.length;
+    } catch (e) { showToast('Erreur chargement RDV.', 'error'); }
+  }
+
+  // ─── STATS ───────────────────────────
+  function updateStats(data) {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('stat-total').textContent    = data.length;
+    document.getElementById('stat-today').textContent    = data.filter(r => r.date && r.date.startsWith(today)).length;
+    document.getElementById('stat-attente').textContent  = data.filter(r => r.statut === 'en_attente').length;
+    document.getElementById('stat-confirme').textContent = data.filter(r => r.statut === 'confirme').length;
+  }
+
+  // ─── FILTRE MÉDECIN ──────────────────
+  function populateFilters(data) {
+    const medecins = [...new Set(data.map(r => r.medecin_nom))];
+    const select   = document.getElementById('filter-medecin');
+    select.innerHTML = '<option value="">Tous les médecins</option>';
+    medecins.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m; opt.textContent = m;
+      select.appendChild(opt);
+    });
+  }
+
+  // ─── FILTRER ─────────────────────────
+  function filterTable() {
+    const q       = document.getElementById('search-input').value.toLowerCase();
+    const statut  = document.getElementById('filter-statut').value;
+    const medecin = document.getElementById('filter-medecin').value;
+
+    const filtered = rdvList.filter(r => {
+      const matchQ = r.patient_nom.toLowerCase().includes(q) ||
+                     r.medecin_nom.toLowerCase().includes(q) ||
+                     (r.motif && r.motif.toLowerCase().includes(q));
+      const matchS = !statut  || r.statut === statut;
+      const matchM = !medecin || r.medecin_nom === medecin;
+      return matchQ && matchS && matchM;
+    });
+
+    renderTable(filtered);
+    document.getElementById('count-display').textContent = filtered.length;
+  }
+
+  // ─── BADGE STATUT ────────────────────
+  function badgeStatut(statut) {
+    const map = {
+      en_attente: { class: 'badge-warn',  label: '🟡 En attente' },
+      confirme:   { class: 'badge-green', label: '🟢 Confirmé'   },
+      annule:     { class: 'badge-red',   label: '🔴 Annulé'     },
+      termine:    { class: 'badge-muted', label: '⚫ Terminé'    }
+    };
+    const s = map[statut] || { class: 'badge-muted', label: statut };
+    return `<span class="badge ${s.class}">${s.label}</span>`;
+  }
+
+  // ─── AFFICHER TABLEAU ────────────────
+  function renderTable(data) {
+    const tbody = document.getElementById('table-body');
+
+    if (data.length === 0) {
+      tbody.innerHTML = `
+        <tr><td colspan="6">
+          <div class="empty-state">
+            <i class="fa-solid fa-calendar-xmark"></i>
+            <p>Aucun rendez-vous trouvé</p>
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = data.map(r => `
+      <tr>
+        <td>
+          <strong>${new Date(r.date).toLocaleDateString('fr-FR')}</strong>
+          <br>
+          <small style="color:#6b7c9a">
+            ${new Date(r.date).toLocaleTimeString('fr-FR', {hour:'2-digit', minute:'2-digit'})}
+          </small>
+        </td>
+        <td>
+          <div class="user-cell">
+            <div class="cell-avatar">
+              ${r.patient_nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}
+            </div>
+            <span>${r.patient_nom}</span>
+          </div>
+        </td>
+        <td>
+          <div class="user-cell">
+            <div class="cell-avatar" style="background:linear-gradient(135deg,#00c4b3,#0052d4)">
+              ${r.medecin_nom.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2)}
+            </div>
+            <span>Dr. ${r.medecin_nom}</span>
+          </div>
+        </td>
+        <td style="max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          ${r.motif || '—'}
+        </td>
+        <td>${badgeStatut(r.statut)}</td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn delete" onclick="confirmDelete(${r.id})" title="Supprimer">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ─── MODAL ───────────────────────────
+  function openModal() {
+    document.getElementById('modal-error').textContent = '';
+    document.getElementById('r-patient').value = '';
+    document.getElementById('r-medecin').value = '';
+    document.getElementById('r-date').value    = '';
+    document.getElementById('r-motif').value   = '';
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+
+  // ─── SOUMETTRE RDV ───────────────────
+  async function submitModal() {
+    const patient_id = document.getElementById('r-patient').value;
+    const medecin_id = document.getElementById('r-medecin').value;
+    const date       = document.getElementById('r-date').value;
+    const motif      = document.getElementById('r-motif').value.trim();
+
+    if (!patient_id || !medecin_id || !date) {
+      document.getElementById('modal-error').textContent = 'Patient, médecin et date sont obligatoires.';
+      return;
+    }
+
+    if (new Date(date) <= new Date()) {
+      document.getElementById('modal-error').textContent = 'La date doit être dans le futur.';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/admin/rendezvous', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ patient_id, medecin_id, date, motif, statut: 'en_attente' })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showToast('✓ Rendez-vous pris avec succès !');
+        closeModal();
+        loadRDV();
+      } else {
+        document.getElementById('modal-error').textContent = data.message;
+      }
+    } catch (e) {
+      document.getElementById('modal-error').textContent = 'Erreur serveur.';
+    }
+  }
+
+  // ─── SUPPRIMER ───────────────────────
+  function confirmDelete(id) {
+    document.getElementById('confirm-overlay').classList.add('open');
+    document.getElementById('confirm-delete').onclick = async () => {
+      try {
+        const res = await fetch(`/api/admin/rendezvous/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('✓ Rendez-vous supprimé.');
+          closeConfirm();
+          loadRDV();
+        } else {
+          showToast(data.message, 'error');
+        }
+      } catch (e) {
+        showToast('Erreur suppression.', 'error');
+      }
+    };
+  }
+
+  function closeConfirm() {
+    document.getElementById('confirm-overlay').classList.remove('open');
+  }
+
+  // ─── INIT ─────────────────────────────
+  loadSelectOptions();
+  loadRDV();
+</script>
+</body>
+</html>
